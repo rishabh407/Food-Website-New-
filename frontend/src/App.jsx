@@ -1,119 +1,172 @@
-// import React, { useEffect, useState } from 'react'
-// import {  Routes, Route, BrowserRouter} from "react-router-dom";
-// // Global Components
+// import React, { useEffect, useState } from "react";
+// import { BrowserRouter, Routes, Route } from "react-router-dom";
+// import { useDispatch } from "react-redux";
+
+// /* =======================
+//    GLOBAL UI COMPONENTS
+// ======================= */
 // import Navbar from "./Components/Navbar";
-// import Footer from "./Components/Footer";  
-// import Home from './pages/Home';
-// import Menu from './pages/Menu';
-// import About from './pages/About';
+// import Footer from "./Components/Footer";
+// import ScrollToTop from "./OtherUIEffectDesigns/ScrollToTop";
 // import { Toaster } from "react-hot-toast";
-// import ScrollToTop from './OtherUIEffectDesigns/ScrollToTop';
-// import Checkout from './pages/Checkout';
-// import Cart from './pages/Cart';
-// import Gallery from './pages/Gallery';
-// import Wishlist from './pages/Wishlist';
 
-// // 👇 MODAL
-// import AuthModal from './Components/AuthModal';
-// import { useAuth } from './Context/AuthContext';
-// import { useDispatch } from 'react-redux';
-// import { fetchCartAsync } from './redux/cartActions';
-// import api from './api/axiosInstance';
-// import { fetchWishlistAsync } from './redux/wishlistactions';
-// import Profile from './pages/Profile';
-// import Dashboard from './pages/Account';
-// import Orders from './pages/Orders';
+// /* =======================
+//    USER PAGES
+// ======================= */
+// import Home from "./pages/Home";
+// import Menu from "./pages/Menu";
+// import About from "./pages/About";
+// import Gallery from "./pages/Gallery";
+// import Checkout from "./pages/Checkout";
+// import Cart from "./pages/Cart";
+// import Wishlist from "./pages/Wishlist";
+// import Profile from "./pages/Profile";
+// import Dashboard from "./pages/Account";
+// import Orders from "./pages/Orders";
+
+// /* =======================
+//    AUTH (USER)
+// ======================= */
+// import AuthModal from "./Components/AuthModal";
+// import { useAuth } from "./Context/AuthContext";
+
+// /* =======================
+//    REDUX ACTIONS
+// ======================= */
+// import { fetchCartAsync } from "./redux/cartActions";
+// import { fetchWishlistAsync } from "./redux/wishlistactions";
+
+// /* =======================
+//    API
+// ======================= */
+// import api from "./api/axiosInstance";
+// import AdminProtectedRoute from "./admin/AdminProtectedRoute";
+// import AdminLogin from "./admin/AdminLogin";
+// import AdminDashboard from "./admin/AdminDashboard";
+
+// /* =======================
+//    ADMIN (NEW – ISOLATED)
+// ======================= */
+
+
 // const App = () => {
-//   const { userdata,setuserdata } = useAuth(); // 👈 auth state
-//   const [showAuthModal, setShowAuthModal] = useState(true);
-//   const [authType, setAuthType] = useState("login"); // login | register
-//   const dispatch=useDispatch();
-//   const [totalorders, settotalorders] = useState(0);
-// useEffect(()=>{
-//     const restoreAuth=async()=>{
-//       try{
-//           const res=await api.get("/me",
-//         { withCredentials: true }
-//       );
-//       setuserdata(res.data.user);
-//       setShowAuthModal(false);
-//       }
-//       catch(error){
-//            console.log(error.message);      
-//       }
-//     }
-//     restoreAuth();
-//   },[setuserdata]);
-//   // Fetch cart on refresh
+//   /* =======================
+//      AUTH STATE
+//   ======================= */
+//   const { userdata, setuserdata } = useAuth();
+//   const dispatch = useDispatch();
+
+//   const [showAuthModal, setShowAuthModal] = useState(false);
+//   const [authType, setAuthType] = useState("login");
+
+//   /* =======================
+//      RESTORE USER SESSION
+//   ======================= */
 //   useEffect(() => {
-//   if (userdata) {
-//     dispatch(fetchCartAsync());
-//     dispatch(fetchWishlistAsync());
-//     const fetchtotalorder=async()=>{
-//     const res=await api.get("totalorders");
-//     settotalorders(res.data.totalorders);
-//    }
-//    fetchtotalorder();
-//   }
-// }, [userdata]);
+//     const restoreAuth = async () => {
+//       try {
+//         const res = await api.get("/me", { withCredentials: true });
+//         setuserdata(res.data.user);
+//         setShowAuthModal(false);
+//       } catch (error) {
+//         // user not logged in (silent fail)
+//       }
+//     };
+//     restoreAuth();
+//   }, [setuserdata]);
 
-// return (
+//   /* =======================
+//      FETCH USER DATA
+//   ======================= */
+//   useEffect(() => {
+//     if (userdata) {
+//       dispatch(fetchCartAsync());
+//       dispatch(fetchWishlistAsync());
+//     }
+//   }, [userdata, dispatch]);
+
+//   return (
 //     <>
-//     <BrowserRouter>
-//     <ScrollToTop/>    
-//           <Toaster
-//         position="top-right"
-//         reverseOrder={false}
-//       />
-//       <Navbar
-//         onLoginClick={() => {
-//           setAuthType("login");
-//           setShowAuthModal(true);
-//         }}
-//         onRegisterClick={() => {
-//           setAuthType("register");
-//           setShowAuthModal(true);
-//         }}
-//       /><Routes>
-//           <Route path="/" element={<Home/>}></Route>
-//           <Route path="/menu" element={<Menu onLoginClick={() => {
-//           setAuthType("login");
-//           setShowAuthModal(true);
-//         }}/>}></Route>
-//           <Route path="/about" element={<About/>}></Route>
-//           <Route path="/gallery" element={<Gallery/>}></Route>
-//           <Route path="/checkout" element={<Checkout/>}></Route>  
-//           <Route path="/cart" element={<Cart/>}></Route>
-//           <Route path="/wishlist" element={<Wishlist/>}></Route>  
-//           <Route path="/profile" element={<Profile/>}></Route>   
-//           <Route path="/account" element={<Dashboard/>}></Route>      
-//           <Route path="/orders" element={<Orders/>}></Route>   
-//         </Routes>        
-//                 {/* AUTH MODAL (OVER HOME) */}
-//       <AuthModal
-//         isOpen={showAuthModal}
-//         type={authType}
-//         setAuthType={setAuthType}
-//         // 👈 ADD THIS
-//         onClose={() => setShowAuthModal(false)}
-//       />
-//         {/* Footer on all pages*/}
-//         <Footer/>
-//         </BrowserRouter>
-//         </>
-//   )
-// }
+//       <BrowserRouter>
+//         <ScrollToTop />
+//         <Toaster position="top-right" reverseOrder={false} />
 
-// export default App
+//         {/* NAVBAR (USER ONLY) */}
+//         <Navbar
+//           onLoginClick={() => {
+//             setAuthType("login");
+//             setShowAuthModal(true);
+//           }}
+//           onRegisterClick={() => {
+//             setAuthType("register");
+//             setShowAuthModal(true);
+//           }}
+//         />
 
+//         {/* ROUTES */}
+//         <Routes>
+//           {/* =======================
+//              USER ROUTES
+//           ======================= */}
+//           <Route path="/" element={<Home />} />
+//           <Route
+//             path="/menu"
+//             element={
+//               <Menu
+//                 onLoginClick={() => {
+//                   setAuthType("login");
+//                   setShowAuthModal(true);
+//                 }}
+//               />
+//             }
+//           />
+//           <Route path="/about" element={<About />} />
+//           <Route path="/gallery" element={<Gallery />} />
+//           <Route path="/checkout" element={<Checkout />} />
+//           <Route path="/cart" element={<Cart />} />
+//           <Route path="/wishlist" element={<Wishlist />} />
+//           <Route path="/profile" element={<Profile />} />
+//           <Route path="/account" element={<Dashboard />} />
+//           <Route path="/orders" element={<Orders />} />
 
+//           {/* =======================
+//              ADMIN ROUTES (NEW)
+//           ======================= */}
+//           <Route path="/admin/login" element={<AdminLogin />} />
+
+//           <Route
+//             path="/admin/dashboard"
+//             element={
+//               <AdminProtectedRoute>
+//                 <AdminDashboard />
+//               </AdminProtectedRoute>
+//             }
+//           />
+//         </Routes>
+
+//         {/* USER AUTH MODAL ONLY */}
+//         <AuthModal
+//           isOpen={showAuthModal}
+//           type={authType}
+//           setAuthType={setAuthType}
+//           onClose={() => setShowAuthModal(false)}
+//         />
+
+//         {/* FOOTER (USER PAGES ONLY – OPTIONAL TO HIDE FOR ADMIN) */}
+//         <Footer />
+//       </BrowserRouter>
+//     </>
+//   );
+// };
+
+// export default App;
 
 import React, { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
 /* =======================
-   GLOBAL UI COMPONENTS
+   GLOBAL UI
 ======================= */
 import Navbar from "./Components/Navbar";
 import Footer from "./Components/Footer";
@@ -135,13 +188,13 @@ import Dashboard from "./pages/Account";
 import Orders from "./pages/Orders";
 
 /* =======================
-   AUTH (USER)
+   USER AUTH
 ======================= */
 import AuthModal from "./Components/AuthModal";
 import { useAuth } from "./Context/AuthContext";
 
 /* =======================
-   REDUX ACTIONS
+   REDUX
 ======================= */
 import { fetchCartAsync } from "./redux/cartActions";
 import { fetchWishlistAsync } from "./redux/wishlistactions";
@@ -150,19 +203,24 @@ import { fetchWishlistAsync } from "./redux/wishlistactions";
    API
 ======================= */
 import api from "./api/axiosInstance";
-import AdminProtectedRoute from "./admin/AdminProtectedRoute";
-import AdminLogin from "./admin/AdminLogin";
-import AdminDashboard from "./admin/AdminDashboard";
 
 /* =======================
-   ADMIN (NEW – ISOLATED)
+   ADMIN
 ======================= */
+import AdminLogin from "./admin/AdminLogin";
+import AdminDashboard from "./admin/AdminDashboard";
+import AdminProtectedRoute from "./admin/AdminProtectedRoute";
+import AdminLayout from "./admin/AdminLayout";
+import AdminOrders from "./admin/AdminOrders";
+import AdminProducts from "./admin/AdminProducts";
 
+/* =======================
+   APP WRAPPER
+======================= */
+const AppContent = () => {
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith("/admin");
 
-const App = () => {
-  /* =======================
-     AUTH STATE
-  ======================= */
   const { userdata, setuserdata } = useAuth();
   const dispatch = useDispatch();
 
@@ -178,8 +236,8 @@ const App = () => {
         const res = await api.get("/me", { withCredentials: true });
         setuserdata(res.data.user);
         setShowAuthModal(false);
-      } catch (error) {
-        // user not logged in (silent fail)
+      } catch {
+        // silent fail (not logged in)
       }
     };
     restoreAuth();
@@ -197,11 +255,11 @@ const App = () => {
 
   return (
     <>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Toaster position="top-right" reverseOrder={false} />
+      <ScrollToTop />
+      <Toaster position="top-right" />
 
-        {/* NAVBAR (USER ONLY) */}
+      {/* ❌ NAVBAR ONLY FOR USERS */}
+      {!isAdminRoute && (
         <Navbar
           onLoginClick={() => {
             setAuthType("login");
@@ -212,60 +270,77 @@ const App = () => {
             setShowAuthModal(true);
           }}
         />
+      )}
 
-        {/* ROUTES */}
-        <Routes>
-          {/* =======================
-             USER ROUTES
-          ======================= */}
-          <Route path="/" element={<Home />} />
-          <Route
-            path="/menu"
-            element={
-              <Menu
-                onLoginClick={() => {
-                  setAuthType("login");
-                  setShowAuthModal(true);
-                }}
-              />
-            }
-          />
-          <Route path="/about" element={<About />} />
-          <Route path="/gallery" element={<Gallery />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/wishlist" element={<Wishlist />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/account" element={<Dashboard />} />
-          <Route path="/orders" element={<Orders />} />
+      {/* ROUTES */}
+      <Routes>
+        {/* =======================
+           USER ROUTES
+        ======================= */}
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/menu"
+          element={
+            <Menu
+              onLoginClick={() => {
+                setAuthType("login");
+                setShowAuthModal(true);
+              }}
+            />
+          }
+        />
+        <Route path="/about" element={<About />} />
+        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/account" element={<Dashboard />} />
+        <Route path="/orders" element={<Orders />} />
 
-          {/* =======================
-             ADMIN ROUTES (NEW)
-          ======================= */}
-          <Route path="/admin/login" element={<AdminLogin />} />
+        {/* =======================
+           ADMIN ROUTES (NO HEADER/FOOTER)
+        ======================= */}
+        <Route path="/admin/login" element={<AdminLogin />} />
 
-          <Route
-            path="/admin/dashboard"
-            element={
-              <AdminProtectedRoute>
-                <AdminDashboard />
-              </AdminProtectedRoute>
-            }
-          />
-        </Routes>
+        <Route
+          path="/admin"
+          element={
+            <AdminProtectedRoute>
+              <AdminLayout />
+            </AdminProtectedRoute>
+          }
+        >
+          <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="orders" element={<AdminOrders />} />
+  <Route path="products" element={<AdminProducts />} />
+        </Route>
+      </Routes>
 
-        {/* USER AUTH MODAL ONLY */}
+      {/* ❌ AUTH MODAL ONLY FOR USERS */}
+      {!isAdminRoute && (
         <AuthModal
           isOpen={showAuthModal}
           type={authType}
           setAuthType={setAuthType}
           onClose={() => setShowAuthModal(false)}
         />
+      )}
 
-        {/* FOOTER (USER PAGES ONLY – OPTIONAL TO HIDE FOR ADMIN) */}
-        <Footer />
-      </BrowserRouter>
+      {/* ❌ FOOTER ONLY FOR USERS */}
+      {!isAdminRoute && <Footer />}
     </>
+  );
+};
+
+/* =======================
+   ROOT
+======================= */
+const App = () => {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
   );
 };
 
