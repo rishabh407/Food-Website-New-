@@ -59,7 +59,7 @@ const OrderSchema = new mongoose.Schema(
 
     paymentStatus: {
       type: String,
-      enum: ["PENDING,PAID"],
+      enum: ["PENDING","PAID"],
       default: "PENDING",
     },
     orderStatus: {
