@@ -5,11 +5,17 @@ import Orders from "../Model/Orders.js";
 import User from "../Model/User.js";
 import Product from "../Model/Product.js";
 
+/* =========================
+   ADMIN LOGIN
+========================= */
 export const adminLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const admin = await Admin.findOne({ email });
+    const admin = await Admin.findOne({
+      email: email.toLowerCase().trim(),
+    });
+
     if (!admin) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
@@ -28,35 +34,60 @@ export const adminLogin = async (req, res) => {
     res.cookie("admin_token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite:
+        process.env.NODE_ENV === "production" ? "none" : "lax",
     });
 
-    res.json({ message: "Admin login successful" });
+    res.status(200).json({ message: "Admin login successful" });
   } catch (error) {
+    console.error("Admin login error:", error);
     res.status(500).json({ message: "Server error" });
   }
 };
 
+/* =========================
+   ADMIN ME
+========================= */
 export const getAdminMe = async (req, res) => {
-  res.json({ admin: req.admin });
+  res.status(200).json({ admin: req.admin });
 };
 
+/* =========================
+   ADMIN LOGOUT
+========================= */
 export const adminLogout = (req, res) => {
   res.clearCookie("admin_token");
-  res.json({ message: "Admin logged out" });
+  res.status(200).json({ message: "Admin logged out" });
 };
+
 /* =========================
    ADMIN DASHBOARD STATS
+   (Supports month filter)
 ========================= */
 export const getAdminStats = async (req, res) => {
   try {
-    const totalOrders = await Orders.countDocuments();
+    const { month } = req.query; // YYYY-MM
+    let dateFilter = {};
+
+    if (month) {
+      const start = new Date(`${month}-01`);
+      const end = new Date(start);
+      end.setMonth(end.getMonth() + 1);
+
+      dateFilter = {
+        createdAt: {
+          $gte: start,
+          $lt: end,
+        },
+      };
+    }
+
+    const totalOrders = await Orders.countDocuments(dateFilter);
     const totalUsers = await User.countDocuments();
     const totalProducts = await Product.countDocuments();
 
-    // Revenue from DELIVERED orders only
     const revenueAgg = await Orders.aggregate([
-      { $match: { orderStatus: "DELIVERED" } },
+      { $match: { ...dateFilter, orderStatus: "DELIVERED" } },
       {
         $group: {
           _id: null,
@@ -80,13 +111,76 @@ export const getAdminStats = async (req, res) => {
 };
 
 /* =========================
-   RECENT ORDERS (ADMIN)
+   ADMIN REVENUE CHART
+   (For analytics)
+========================= */
+export const getRevenueChart = async (req, res) => {
+  try {
+    const { month } = req.query;
+    let matchStage = { orderStatus: "DELIVERED" };
+
+    if (month) {
+      const start = new Date(`${month}-01`);
+      const end = new Date(start);
+      end.setMonth(end.getMonth() + 1);
+
+      matchStage.createdAt = {
+        $gte: start,
+        $lt: end,
+      };
+    }
+
+    const data = await Orders.aggregate([
+      { $match: matchStage },
+      {
+        $group: {
+          _id: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: "$createdAt",
+            },
+          },
+          revenue: { $sum: "$totalAmount" },
+        },
+      },
+      { $sort: { _id: 1 } },
+    ]);
+
+    res.status(200).json(
+      data.map((d) => ({
+        date: d._id,
+        revenue: d.revenue,
+      }))
+    );
+  } catch (error) {
+    console.error("Revenue chart error:", error);
+    res.status(500).json({ message: "Failed to load revenue chart" });
+  }
+};
+
+/* =========================
+   ADMIN ORDERS
+   (Supports month filter)
 ========================= */
 export const getAdminOrders = async (req, res) => {
   try {
+    const { month } = req.query;
     const limit = Number(req.query.limit) || 5;
 
-    const orders = await Orders.find()
+    let filter = {};
+
+    if (month) {
+      const start = new Date(`${month}-01`);
+      const end = new Date(start);
+      end.setMonth(end.getMonth() + 1);
+
+      filter.createdAt = {
+        $gte: start,
+        $lt: end,
+      };
+    }
+
+    const orders = await Orders.find(filter)
       .populate("user", "name email")
       .sort({ createdAt: -1 })
       .limit(limit);
@@ -98,14 +192,17 @@ export const getAdminOrders = async (req, res) => {
   }
 };
 
+/* =========================
+   MARK ORDER DELIVERED
+========================= */
 export const markOrderDelivered = async (req, res) => {
   try {
     const order = await Orders.findById(req.params.id);
+
     if (!order) {
       return res.status(404).json({ message: "Order not found" });
     }
 
-    // Update both statuses
     order.orderStatus = "DELIVERED";
     order.paymentStatus = "PAID";
 
