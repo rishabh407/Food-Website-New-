@@ -1,12 +1,13 @@
 import express from "express";
 import User from "../Model/User.js";
 import adminAuthenticate from "../Middlewares/adminAuth.js";
+import { authenticate } from "../Middlewares/authenticatemiddleware.js";
 
 const router = express.Router();
 
 /* ================= GET ALL USERS ================= */
 // GET /admin/users?sort=newest | oldest
-router.get("/users", adminAuthenticate, async (req, res) => {
+router.get("/users", authenticate, async (req, res) => {
   try {
     const sortOrder =
       req.query.sort === "oldest" ? 1 : -1;
@@ -22,7 +23,7 @@ router.get("/users", adminAuthenticate, async (req, res) => {
 });
 
 /* ================= GET SINGLE USER ================= */
-router.get("/users/:id", adminAuthenticate, async (req, res) => {
+router.get("/users/:id", authenticate, async (req, res) => {
   try {
     const user = await User.findById(req.params.id).select("-password");
 

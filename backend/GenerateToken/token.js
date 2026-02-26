@@ -12,5 +12,3 @@ export const generatetoken=(user)=>{
 export const generateRefreshToken=(user)=>{
    return uuid(); // random string 
 }
-
-// uuid is safe because its very difficult to duplicate uuid that's why we use them.

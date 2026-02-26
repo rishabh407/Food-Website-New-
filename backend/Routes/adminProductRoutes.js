@@ -1,19 +1,16 @@
 import express from "express";
-
-
 import { createProduct, deleteProduct, getAllProducts, toggleAvailability, toggleBestSeller, updateProduct } from "../Controllers/adminProductController.js";
 import isAdmin from "../Middlewares/isAdmin.js";
-import adminAuthenticate from "../Middlewares/adminAuth.js";
-import { authenticate } from "../Middlewares/authenticatemiddleware.js";
 import upload from "../Middlewares/upload.js";
+import { authenticate } from "../Middlewares/authenticatemiddleware.js";
 
 const router = express.Router();
 
-router.get("/products", adminAuthenticate, isAdmin, getAllProducts);
+router.get("/products", authenticate, isAdmin, getAllProducts);
 
 router.post(
   "/products",
-  adminAuthenticate,
+  authenticate,
   isAdmin,
   upload.single("image"),
   createProduct
@@ -21,24 +18,24 @@ router.post(
 
 router.put(
   "/products/:id",
-  adminAuthenticate,
+  authenticate,
   isAdmin,
   upload.single("image"),
   updateProduct
 );
 
-router.delete("/products/:id", adminAuthenticate, isAdmin, deleteProduct);
+router.delete("/products/:id", authenticate, isAdmin, deleteProduct);
 
 router.put(
   "/products/:id/toggle-availability",
-  adminAuthenticate,
+  authenticate,
   isAdmin,
   toggleAvailability
 );
 
 router.put(
   "/products/:id/toggle-bestseller",
-  adminAuthenticate,
+  authenticate,
   isAdmin,
   toggleBestSeller
 );

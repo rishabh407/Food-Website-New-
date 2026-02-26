@@ -4,4 +4,5 @@ import { getAllCategories, getSingleProduct } from "../Controllers/productContro
 const router = express.Router();
 router.get("/categories", getAllCategories);
 router.get("/:id", getSingleProduct);
+
 export default router;

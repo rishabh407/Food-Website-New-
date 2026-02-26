@@ -31,7 +31,7 @@ export const adminLogin = async (req, res) => {
       { expiresIn: "1d" }
     );
 
-    res.cookie("admin_token", token, {
+    res.cookie("accessToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite:
@@ -56,7 +56,7 @@ export const getAdminMe = async (req, res) => {
    ADMIN LOGOUT
 ========================= */
 export const adminLogout = (req, res) => {
-  res.clearCookie("admin_token");
+  res.clearCookie("accessToken");
   res.status(200).json({ message: "Admin logged out" });
 };
 
