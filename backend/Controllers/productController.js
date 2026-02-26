@@ -17,10 +17,10 @@ export const getAllCategories = async (req, res) => {
 };
 
 
-/* ===============================
-   GET SINGLE PRODUCT
-   Route: GET /product/:id
-================================ */
+//  ===============================
+//    GET SINGLE PRODUCT
+//    Route: GET /product/:id
+
 export const getSingleProduct = async (req, res) => {
   try {
     const { id } = req.params;
@@ -36,9 +36,9 @@ export const getSingleProduct = async (req, res) => {
       return res.status(404).json({ message: "Product not found" });
     }
 
-    if (!product.isAvailable) {
-      return res.status(403).json({ message: "Product not available" });
-    }
+    // REMOVED: The 403 check for !product.isAvailable
+    // We want the frontend to receive the product even if it's unavailable
+    // so it can show the "Out of Stock" UI.
 
     res.status(200).json(product);
   } catch (error) {

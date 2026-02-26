@@ -9,18 +9,26 @@ import { useAuth } from "../Context/AuthContext";
 import { addToCartAsync, clearCartAsync, removeFromCartAsync } from "../redux/cartActions";
 
 const Cart = () => {
-  const { userdata} = useAuth();
+  const { userdata } = useAuth();
   const { Items, totalsum } = useSelector((state) => state.cart);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const totalItems = Items.reduce((acc, item) => acc + item.quantity, 0);
-  useEffect(()=>{
-    if(!userdata)
-    {
+
+  useEffect(() => {
+    if (!userdata) {
       dispatch(clearCart());
       return;
     }
-  },[userdata])
+  }, [userdata])
+
+  /* ================= NEW: DIETARY BADGE COMPONENT ================= */
+  const DietaryBadge = ({ isVegetarian }) => (
+    <div className={`absolute top-2 left-2 z-10 bg-white/90 backdrop-blur-sm p-1 rounded-md border shadow-sm ${isVegetarian ? 'border-green-200' : 'border-red-200'}`}>
+      <div className={`w-2 h-2 rounded-full ${isVegetarian ? 'bg-green-600' : 'bg-red-600'}`} />
+    </div>
+  );
+
   return (
     <section className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50 px-4 md:px-10 py-20 mt-20">
       <div className="max-w-6xl mx-auto">
@@ -86,13 +94,18 @@ const Cart = () => {
                         transition={{ duration: 0.3 }}
                         className="group bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-3 sm:p-4 md:p-5 flex flex-col sm:flex-row gap-3 sm:gap-4 md:gap-5 border border-gray-100"
                       >
-                        {/* IMAGE */}
-                        <div className="w-full sm:w-24 md:w-28 h-32 sm:h-24 md:h-28 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg sm:rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0">
+                        {/* IMAGE - Dietary Badge Added Here */}
+                        <div className="relative w-full sm:w-24 md:w-28 h-32 sm:h-24 md:h-28 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg sm:rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0">
+                          <DietaryBadge isVegetarian={item.isVegetarian} />
                           <img
                             src={`${API_BASE_URL}${item.image_url}`}
                             alt={item.name}
                             className="h-full w-full object-contain p-2 sm:p-3 group-hover:scale-110 transition-transform duration-300"
                           />
+                          {/* Floating Quantity Badge on Image */}
+                          <div className="absolute bottom-1 right-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-sm">
+                            x{item.quantity}
+                          </div>
                         </div>
 
                         {/* DETAILS */}
@@ -138,8 +151,7 @@ const Cart = () => {
                               </span>
 
                               <motion.button
-                               
-                                onClick={()=>dispatch(addToCartAsync(item))}
+                                onClick={() => dispatch(addToCartAsync(item))}
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
                                 className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white hover:bg-green-50 text-green-600 font-bold shadow-sm transition-colors flex items-center justify-center"
@@ -191,7 +203,7 @@ const Cart = () => {
                     </span>
                   </div>
                 </div>
-                
+
                 <Link to='/checkout'>
                   <motion.button
                     whileHover={{ scale: 1.02 }}
@@ -202,7 +214,7 @@ const Cart = () => {
                     Proceed to Checkout
                   </motion.button>
                 </Link>
-                
+
                 <motion.button
                   onClick={() => dispatch(clearCartAsync())}
                   whileHover={{ scale: 1.02 }}

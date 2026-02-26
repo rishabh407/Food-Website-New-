@@ -1,7 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
+
 const initialState = {
-  Items:[],
-  totalsum:0,
+  Items: [],
+  totalsum: 0,
 };
 
 const cartSlice = createSlice({
@@ -10,16 +11,23 @@ const cartSlice = createSlice({
   reducers: {
     addToCart: (state, action) => {
       const item = action.payload;
+      const itemId = item._id || item.id; // Support both naming conventions
 
       // Check for existing item with same id AND size
       const existing = state.Items.find(
-        i => i.id === item.id && i.size === item.size
+        i => (i._id === itemId || i.id === itemId) && i.size === item.size
       );
 
       if (existing) {
         existing.quantity += 1;
       } else {
-        state.Items.push({ ...item, quantity: 1 });
+        // Ensure the new item stored in state has all necessary badge info
+        state.Items.push({ 
+          ...item, 
+          _id: itemId, 
+          id: itemId,
+          quantity: 1 
+        });
       }
 
       state.totalsum = state.Items.reduce(
@@ -29,24 +37,26 @@ const cartSlice = createSlice({
     },
 
     setCartFromBackend: (state, action) => {
-      // console.log(state.Items);
       state.Items = action.payload.items.map((item) => ({
         _id: item.product._id,
+        id: item.product._id, // Add id for frontend consistency
         name: item.product.name,
         image_url: item.product.image_url,
         size: item.size,
         price: item.price,
         quantity: item.quantity,
+        isVegetarian: item.product.isVegetarian,
+        isBestSeller: item.product.isBestSeller,
       }));
       state.totalsum = action.payload.totalsum;
     },
 
     removeFromCart: (state, action) => {
       const item = action.payload;
-     
-      // Check for existing item with same id AND size
+      const itemId = item._id || item.id;
+      
       const existing = state.Items.find(
-        i => i.id === item.id && i.size === item.size
+        i => (i._id === itemId || i.id === itemId) && i.size === item.size
       );
 
       if (!existing) return;
@@ -55,7 +65,7 @@ const cartSlice = createSlice({
         existing.quantity -= 1;
       } else {
         state.Items = state.Items.filter(
-          i => !(i.id === item.id && i.size === item.size)
+          i => !((i._id === itemId || i.id === itemId) && i.size === item.size)
         );
       }
 
@@ -72,5 +82,5 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeFromCart,setCartFromBackend, clearCart } = cartSlice.actions;
+export const { addToCart, removeFromCart, setCartFromBackend, clearCart } = cartSlice.actions;
 export default cartSlice.reducer;

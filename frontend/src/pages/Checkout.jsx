@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../Context/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaUser, FaPhone, FaMapMarkerAlt, FaShoppingBag, FaHistory, FaPlusCircle } from "react-icons/fa";
+import { FaUser, FaPhone, FaMapMarkerAlt, FaShoppingBag, FaHistory, FaPlusCircle, FaStar } from "react-icons/fa";
 import toast from "react-hot-toast";
 import api, { API_BASE_URL } from "../api/axiosInstance";
 import { clearCartAsync } from "../redux/cartActions";
@@ -27,7 +27,6 @@ const Checkout = () => {
 
   const [errors, setErrors] = useState({});
 
-  // 1. Sync data from AuthContext when userdata loads
   useEffect(() => {
     if (userdata?.address) {
       setUseSaved(true);
@@ -77,10 +76,9 @@ const Checkout = () => {
       return;
     }
     try {
-      // 2. Map 'name' to 'fullName' to satisfy Backend Schema requirements
       const payload = {
         address: {
-          fullName: address.name, // 👈 KEY FIX: schema needs fullName
+          fullName: address.name,
           phone: address.phone,
           street: address.street,
           city: address.city,
@@ -93,9 +91,7 @@ const Checkout = () => {
       const res = await api.post("/order/details", payload);
 
       if (res.data.success) {
-        // Sync the updated user (with the newly saved address) to global context
         if (res.data.user) setuserdata(res.data.user);
-
         setOrderPlaced(true);
         dispatch(clearCartAsync());
         toast.success("Order Placed Successfully! 🎉");
@@ -105,6 +101,23 @@ const Checkout = () => {
       toast.error(error.response?.data?.message || "Order Failed. Please try again.");
     }
   };
+
+  /* ================= MINI BADGE COMPONENT FOR CHECKOUT ================= */
+  const CheckoutItemBadge = ({ item }) => (
+    <div className="flex gap-2 mt-1">
+      {item.isBestSeller && (
+        <span className="flex items-center gap-0.5 text-[9px] font-bold text-yellow-700 bg-yellow-50 px-1.5 py-0.5 rounded border border-yellow-200 uppercase">
+          <FaStar size={8} /> Bestseller
+        </span>
+      )}
+      {item.isVegetarian !== undefined && (
+        <span className={`flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase ${item.isVegetarian ? 'text-green-700 bg-green-50 border-green-200' : 'text-red-700 bg-red-50 border-red-200'}`}>
+          <div className={`w-1.5 h-1.5 rounded-full ${item.isVegetarian ? 'bg-green-600' : 'bg-red-600'}`} />
+          {item.isVegetarian ? 'Veg' : 'Non-Veg'}
+        </span>
+      )}
+    </div>
+  );
 
   if (Items.length === 0 && !orderPlaced) {
     return (
@@ -126,16 +139,17 @@ const Checkout = () => {
               <div className="lg:col-span-2 space-y-4">
                 <h2 className="text-2xl font-bold text-gray-800 mb-4">Review Items</h2>
                 {Items.map((item) => (
-                  <div key={item._id} className="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+                  <div key={item._id} className="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100 relative">
                     <img 
                       src={`${API_BASE_URL}${item.image_url}`} 
                       alt={item.name} 
-                      className="w-20 h-20 object-cover rounded-lg" 
-                      onError={(e) => e.target.src = "https://via.placeholder.com/150"}
+                      className="w-20 h-20 object-contain bg-gray-50 rounded-lg p-1" 
                     />
                     <div className="flex-1">
-                      <h3 className="font-semibold text-gray-800">{item.name}</h3>
+                      <h3 className="font-semibold text-gray-800 line-clamp-1">{item.name}</h3>
                       <p className="text-sm text-gray-500">Size: {item.size} | Qty: {item.quantity}</p>
+                      {/* Badge Integration */}
+                      <CheckoutItemBadge item={item} />
                     </div>
                     <p className="font-bold text-red-600">₹{item.price * item.quantity}</p>
                   </div>
@@ -147,7 +161,6 @@ const Checkout = () => {
                 <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-100">
                   <h2 className="text-xl font-bold mb-4">Shipping Details</h2>
                   
-                  {/* Address Toggle UI */}
                   {userdata?.address && (
                     <div className="flex gap-2 mb-6 p-1 bg-gray-100 rounded-xl">
                       <button 
@@ -166,17 +179,13 @@ const Checkout = () => {
                   )}
 
                   <div className="space-y-4">
-                    <div>
-                      <input 
-                        disabled={useSaved} 
-                        placeholder="Full Name" 
-                        value={address.name} 
-                        onChange={(e) => setAddress({...address, name: e.target.value})} 
-                        className={`w-full border p-3 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-400 ${useSaved ? "bg-gray-50 text-gray-500 cursor-not-allowed" : "bg-white"}`} 
-                      />
-                      {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
-                    </div>
-
+                    <input 
+                      disabled={useSaved} 
+                      placeholder="Full Name" 
+                      value={address.name} 
+                      onChange={(e) => setAddress({...address, name: e.target.value})} 
+                      className={`w-full border p-3 rounded-lg text-sm outline-none focus:ring-2 focus:ring-red-400 ${useSaved ? "bg-gray-50 text-gray-500 cursor-not-allowed" : "bg-white"}`} 
+                    />
                     <input 
                       disabled={useSaved} 
                       placeholder="Phone" 
@@ -184,7 +193,6 @@ const Checkout = () => {
                       onChange={(e) => setAddress({...address, phone: e.target.value})} 
                       className={`w-full border p-3 rounded-lg text-sm outline-none ${useSaved ? "bg-gray-50" : ""}`} 
                     />
-
                     <input 
                       disabled={useSaved} 
                       placeholder="Street Address" 
@@ -192,7 +200,6 @@ const Checkout = () => {
                       onChange={(e) => setAddress({...address, street: e.target.value})} 
                       className={`w-full border p-3 rounded-lg text-sm outline-none ${useSaved ? "bg-gray-50" : ""}`} 
                     />
-
                     <div className="flex gap-2">
                       <input 
                         disabled={useSaved} 
@@ -212,7 +219,6 @@ const Checkout = () => {
                   </div>
                 </div>
 
-                {/* Final Checkout Button */}
                 <div className="bg-white p-6 rounded-2xl shadow-md border border-gray-100">
                   <div className="flex justify-between text-lg font-bold mb-4">
                     <span>Total Amount</span>
@@ -220,7 +226,7 @@ const Checkout = () => {
                   </div>
                   <button 
                     onClick={handlePlaceOrder} 
-                    className="w-full bg-gradient-to-r from-green-600 to-green-500 text-white py-4 rounded-xl font-bold hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                    className="w-full bg-gradient-to-r from-green-600 to-green-500 text-white py-4 rounded-xl font-bold hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-95"
                   >
                     <FaShoppingBag /> Place Order
                   </button>

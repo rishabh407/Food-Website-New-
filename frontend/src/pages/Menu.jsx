@@ -12,12 +12,13 @@ import {
   wishlistAsync,
 } from "../redux/wishlistactions";
 
-import { FaSearch, FaHeart, FaShoppingCart } from "react-icons/fa";
+import { FaSearch, FaHeart, FaShoppingCart, FaStar } from "react-icons/fa";
 import { API_BASE_URL } from "../api/axiosInstance";
 import { useNavigate } from "react-router-dom";
+
 const Menu = ({ onLoginClick }) => {
   const { userdata } = useAuth();
- const navigate = useNavigate();
+  const navigate = useNavigate();
   const [category, setCategory] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedSize, setSelectedSize] = useState({});
@@ -26,13 +27,11 @@ const Menu = ({ onLoginClick }) => {
   const { data: categories = [] } = useCategories();
   const { data: allItems = {}, isLoading } = useAllItems();
   const { data: categoryItems = [] } = useCategoryItems(category);
-  const { Items: wishlistItems } = useSelector(
-    (state) => state.wishlist
-  );
+  const { Items: wishlistItems } = useSelector((state) => state.wishlist);
 
   const dispatch = useDispatch();
 
-  /* ================= BUILD CATEGORY LIST (IMPORTANT) ================= */
+  /* ================= BUILD CATEGORY LIST ================= */
   const CATEGORY_LIST = useMemo(() => {
     return [
       { label: "All", value: null },
@@ -43,305 +42,205 @@ const Menu = ({ onLoginClick }) => {
     ];
   }, [categories]);
 
-  /* ================= FLATTEN ALL ITEMS ================= */
-  const flatAllItems = useMemo(
-    () => Object.values(allItems).flat(),
-    [allItems]
-  );
+  /* ================= FLATTEN & FILTER ================= */
+  const flatAllItems = useMemo(() => Object.values(allItems).flat(), [allItems]);
 
-  /* ================= FILTER ITEMS ================= */
   const baseItems = useMemo(() => {
-    let items =
-      category !== null ? categoryItems : flatAllItems;
-
+    let items = category !== null ? categoryItems : flatAllItems;
     if (search.trim()) {
       items = items.filter((item) =>
-        item.name
-          .toLowerCase()
-          .includes(search.toLowerCase())
+        item.name.toLowerCase().includes(search.toLowerCase())
       );
     }
-
     return items;
   }, [category, categoryItems, flatAllItems, search]);
 
-  /* ================= CART ================= */
+  /* ================= HANDLERS ================= */
   const handleCart = (item) => {
+    if (!userdata) return onLoginClick();
+    if (!item.isAvailable) return;
+    
     const selectedIndex = selectedSize[item._id] ?? 0;
-    const selectedPricing = item.pricing[selectedIndex];
+    const pricing = item.pricing[selectedIndex];
 
-    dispatch(
-      addToCartAsync({
-        _id: item._id,
-        name: item.name,
-        image_url: item.image_url,
-        size: selectedPricing.size,
-        price: selectedPricing.price,
-      })
-    );
-
-    toast.success(`${item.name} added to cart`);
+    dispatch(addToCartAsync({
+      _id: item._id,
+      name: item.name,
+      image_url: item.image_url,
+      size: pricing.size,
+      price: pricing.price,
+    }));
+    toast.success(`${item.name} added to cart 🛒`);
   };
 
-  /* ================= WISHLIST ================= */
   const handleWishlist = (item) => {
-    const selectedIndex = selectedSize[item._id] ?? 0;
-    const selectedPricing = item.pricing[selectedIndex];
+    if (!userdata) return onLoginClick();
+    if (!item.isAvailable) return;
 
-    const wishlistItem = {
+    const selectedIndex = selectedSize[item._id] ?? 0;
+    const pricing = item.pricing[selectedIndex];
+    const payload = {
       id: item._id,
       name: item.name,
       image_url: item.image_url,
-      size: selectedPricing.size,
-      price: selectedPricing.price,
+      size: pricing.size,
+      price: pricing.price,
     };
 
-    const exists = wishlistItems.some(
-      (w) =>
-        w.id === wishlistItem.id &&
-        w.size === wishlistItem.size
-    );
-
-    if (exists) {
-      dispatch(removeFromWishlistAsync(wishlistItem));
+    if (wishlistItems.some(w => w.id === item._id && w.size === pricing.size)) {
+      dispatch(removeFromWishlistAsync(payload));
       toast.success("Removed from wishlist");
     } else {
-      dispatch(wishlistAsync(wishlistItem));
+      dispatch(wishlistAsync(payload));
       toast.success("Added to wishlist ❤️");
     }
   };
 
   const isItemInWishlist = (item) => {
     const selectedIndex = selectedSize[item._id] ?? 0;
-    const selectedPricing = item.pricing[selectedIndex];
-
-    return wishlistItems.some(
-      (w) =>
-        w.id === item._id &&
-        w.size === selectedPricing.size
-    );
+    const pricing = item.pricing[selectedIndex];
+    return wishlistItems.some(w => w.id === item._id && w.size === pricing.size);
   };
 
-  /* ================= LOADING STATE ================= */
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center mt-20">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center"
-        >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{
-              duration: 1,
-              repeat: Infinity,
-              ease: "linear",
-            }}
-            className="text-6xl mb-4"
-          >
-            🍽️
-          </motion.div>
-          <p className="text-xl font-semibold text-gray-600">
-            Loading delicious menu...
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
+  if (isLoading) return (
+    <div className="min-h-screen flex items-center justify-center mt-20 text-xl font-semibold text-gray-600">
+      🍽️ Loading delicious menu...
+    </div>
+  );
 
-
-return (
-  <section className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50 px-4 md:px-10 py-20 mt-20">
-    {/* HEADER */}
-    <motion.div
-      className="max-w-7xl mx-auto mb-12"
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-    >
-      <div className="text-center mb-8">
+  return (
+    <section className="min-h-screen bg-gradient-to-b from-gray-50 via-white to-gray-50 px-4 md:px-10 py-20 mt-20">
+      {/* HEADER SECTION */}
+      <div className="max-w-7xl mx-auto mb-12 text-center">
         <h1 className="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">
           Our Menu
         </h1>
-        <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-          Explore our wide range of freshly prepared dishes, made with love
-          and the finest ingredients
-        </p>
+        <div className="relative max-w-2xl mx-auto mt-8">
+          <FaSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
+          <input
+            type="text"
+            placeholder="Search for your favorite dish..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-14 pr-4 py-4 rounded-2xl border-2 border-gray-200 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-lg shadow-lg transition-all"
+          />
+        </div>
       </div>
 
-      <motion.div
-        className="relative max-w-2xl mx-auto"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-      >
-        <FaSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-lg" />
-        <input
-          type="text"
-          placeholder="Search for your favorite dish..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-14 pr-4 py-4 rounded-2xl border-2 border-gray-200 focus:border-red-500 focus:ring-2 focus:ring-red-200 outline-none text-lg shadow-lg transition-all"
-        />
-      </motion.div>
-    </motion.div>
-
-    {/* CONTENT */}
-    <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-10">
-      {/* CATEGORY */}
-      <motion.aside
-        className="w-full md:w-64 flex md:flex-col gap-2 sm:gap-3 overflow-x-auto md:overflow-visible md:sticky md:self-start md:top-24 scrollbar-hide pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
-      >
-        {CATEGORY_LIST.map((item, index) => (
-          <motion.button
-            key={index}
-            onClick={() => setCategory(item.value)}
-            whileHover={{ scale: 1.05, x: 5 }}
-            whileTap={{ scale: 0.95 }}
-            className={`px-3 sm:px-4 md:px-5 py-2 sm:py-2.5 md:py-3 rounded-lg sm:rounded-xl font-semibold whitespace-nowrap transition-all duration-300 shadow-md text-sm sm:text-base
-              ${
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row gap-10">
+        {/* SIDEBAR CATEGORIES */}
+        <aside className="w-full md:w-64 flex md:flex-col gap-3 overflow-x-auto md:sticky md:top-24 self-start pb-4">
+          {CATEGORY_LIST.map((item, index) => (
+            <button
+              key={index}
+              onClick={() => setCategory(item.value)}
+              className={`px-5 py-3 rounded-xl font-semibold transition-all shadow-md ${
                 item.value === category
                   ? "bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-lg shadow-red-200"
-                  : "bg-white hover:bg-gray-50 text-gray-700 hover:shadow-lg border border-gray-200"
+                  : "bg-white hover:bg-gray-50 text-gray-700 border border-gray-200"
               }`}
-          >
-            {item.label}
-          </motion.button>
-        ))}
-      </motion.aside>
+            >
+              {item.label}
+            </button>
+          ))}
+        </aside>
 
-      {/* ITEMS */}
-      <ul className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 lg:gap-8">
-        {baseItems.map((item, index) => (
-          <motion.li
-            key={item._id}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.05 }}
-            whileHover={{ y: -8 }}
-            className="group bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden border border-gray-100"
-          >
-            {/* बाकी code exactly same */}
-              <div className="relative h-48 sm:h-52 md:h-56 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden" onClick={() => navigate(`/product/${item._id}`)}>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        {/* ITEMS LIST */}
+        <ul className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {baseItems.map((item) => (
+            <motion.li
+              key={item._id}
+              whileHover={{ y: -8 }}
+              className={`group bg-white rounded-2xl shadow-lg flex flex-col overflow-hidden border border-gray-100 transition-all ${!item.isAvailable ? 'opacity-80' : ''}`}
+            >
+              {/* IMAGE AREA */}
+              <div 
+                className="relative h-52 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden cursor-pointer" 
+                onClick={() => navigate(`/product/${item._id}`)}
+              >
                 <img
                   src={`${API_BASE_URL}${item.image_url}`}
                   alt={item.name}
-                  className="h-full w-full object-contain p-3 sm:p-4 group-hover:scale-110 transition-transform duration-300"
+                  className={`h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-110 ${!item.isAvailable ? 'grayscale' : ''}`}
                 />
-                <motion.button
-  onClick={() => {
-    if (!userdata) {
-      onLoginClick();
-      return;
-    }
-    handleWishlist(item);
-  }}
-  whileHover={{ scale: 1.1 }}
-  whileTap={{ scale: 0.9 }}
-  className={`absolute top-2 right-2 sm:top-4 sm:right-4
-    w-8 h-8 sm:w-10 sm:h-10
-    rounded-full
-    shadow-lg
-    flex items-center justify-center
-    transition-all duration-300
-    ${
-      isItemInWishlist(item)
-        ? "bg-red-500 text-white opacity-100"
-        : "bg-white/90 text-red-500 opacity-0 group-hover:opacity-100 hover:bg-red-500 hover:text-white"
-    }
-  `}
->
-  <FaHeart size={14} />
-</motion.button>
 
-              </div>
-              <div className="p-4 sm:p-5 md:p-6 flex flex-col flex-grow">
-                <h3 className="text-lg sm:text-xl font-bold mb-2 text-gray-800 group-hover:text-red-600 transition-colors line-clamp-2">
-                  {item.name}
-                </h3>
-                {item.description && (
-                  <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4 line-clamp-2">
-                    {item.description}
-                  </p>
-                )}
-                {/* SIZE SELECTION */}
-                <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
-                  {item.pricing.map((p, i) => {
-                    const isSelected = (selectedSize[item._id] ?? 0) === i;
-
-                    return (
-                      <motion.button
-                        key={i}
-                        onClick={() =>
-                          setSelectedSize((prev) => ({
-                            ...prev,
-                            [item._id]: i,
-                          }))
-                        }
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className={`px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-medium border-2 transition-all
-                          ${
-                            isSelected
-                              ? "bg-gradient-to-r from-red-600 to-orange-500 text-white border-transparent shadow-md"
-                              : "bg-gray-50 hover:bg-gray-100 text-gray-700 border-gray-200"
-                          }`}
-                      >
-                        {p.size}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-                {/* PRICE */}
-                <div className="flex items-center justify-between mb-3 sm:mb-4">
-                  <div>
-                    <span className="text-xs text-gray-500">Starting at</span>
-                    <p className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent">
-                      ₹{item.pricing[selectedSize[item._id] ?? 0].price}
-                    </p>
+                {/* MODERN COMPACT BADGES */}
+                <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+                  {item.isBestSeller && (
+                    <div className="flex items-center gap-1 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md border border-yellow-200 shadow-sm">
+                      <FaStar className="text-yellow-500 text-[10px]" />
+                      <span className="text-[10px] font-bold text-yellow-700 uppercase tracking-tighter">Bestseller</span>
+                    </div>
+                  )}
+                  <div className={`flex items-center gap-1 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md border shadow-sm ${item.isVegetarian ? 'border-green-200' : 'border-red-200'}`}>
+                    <div className={`w-1.5 h-1.5 rounded-full ${item.isVegetarian ? 'bg-green-600' : 'bg-red-600'}`} />
+                    <span className={`text-[10px] font-bold uppercase tracking-tighter ${item.isVegetarian ? 'text-green-700' : 'text-red-700'}`}>
+                      {item.isVegetarian ? 'Veg' : 'Non-Veg'}
+                    </span>
                   </div>
                 </div>
-                {/* ACTION BUTTONS */}
-                <div className="mt-auto flex gap-2 sm:gap-3">
-                  <motion.button
-                    onClick={(e) => {
-                      if (!userdata) {
-                        onLoginClick();
-                        return;
-                      }
-                      e.preventDefault();
-                      handleCart(item);
-                    }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex-1 py-2.5 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-1.5 sm:gap-2"
-                  >
-                    <FaShoppingCart size={12} />
-                    {/* <span className="hidden xs:inline">Add to Cart</span> */}
-                    <span className="xs:hidden">Add</span>
-                  </motion.button>
-                  <motion.button
-                    onClick={() => {
-                      if (!userdata) {
-                        onLoginClick();
-                        return;
-                      }
-                      handleWishlist(item)}}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl text-xs sm:text-sm font-semibold transition-all border ${
-                      isItemInWishlist(item)
-                        ? "text-white bg-red-600 hover:bg-red-700 border-red-600"
-                        : "text-red-600 bg-red-50 hover:bg-red-100 border-red-200"
+
+                {/* WISHLIST BUTTON */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleWishlist(item);
+                  }}
+                  disabled={!item.isAvailable}
+                  className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-md ${
+                    !item.isAvailable ? 'bg-gray-100 text-gray-300' :
+                    isItemInWishlist(item) ? "bg-red-500 text-white" : "bg-white/90 backdrop-blur-sm text-red-500 hover:bg-red-500 hover:text-white"
+                  }`}
+                >
+                  <FaHeart size={14} />
+                </button>
+              </div>
+
+              {/* DETAILS AREA */}
+              <div className="p-5 flex flex-col flex-grow">
+                <h3 className="text-xl font-bold text-gray-800 mb-1 group-hover:text-red-600 transition-colors line-clamp-1">
+                  {item.name}
+                </h3>
+                <p className="text-sm text-gray-500 line-clamp-2 mb-4 h-10">{item.description}</p>
+
+                {/* SIZE SELECTOR */}
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {item.pricing.map((p, i) => (
+                    <button
+                      key={i}
+                      onClick={() => setSelectedSize(prev => ({ ...prev, [item._id]: i }))}
+                      className={`px-3 py-1 rounded-full text-xs font-medium border-2 transition-all ${
+                        (selectedSize[item._id] ?? 0) === i
+                          ? "bg-gray-800 text-white border-transparent"
+                          : "bg-gray-50 text-gray-600 border-gray-100 hover:border-gray-300"
+                      }`}
+                    >
+                      {p.size}
+                    </button>
+                  ))}
+                </div>
+
+                {/* PRICE & ADD BUTTON */}
+                <div className="mt-auto flex items-center justify-between gap-3">
+                  <p className="text-2xl font-black text-red-600">
+                    ₹{item.pricing[selectedSize[item._id] ?? 0].price}
+                  </p>
+
+                  <button
+                    onClick={() => handleCart(item)}
+                    disabled={!item.isAvailable}
+                    className={`flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg ${
+                      item.isAvailable
+                        ? "bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:shadow-xl active:scale-95"
+                        : "bg-gray-200 text-gray-400 cursor-not-allowed shadow-none"
                     }`}
                   >
-                    <FaHeart size={12} />
-                  </motion.button>
+                    {item.isAvailable ? (
+                      <><FaShoppingCart size={14} /> Add</>
+                    ) : (
+                      "Unavailable"
+                    )}
+                  </button>
                 </div>
               </div>
             </motion.li>
@@ -349,25 +248,15 @@ return (
         </ul>
       </div>
 
-      {/* Empty State */}
+      {/* EMPTY STATE */}
       {baseItems.length === 0 && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-20"
-        >
+        <div className="text-center py-20">
           <div className="text-6xl mb-4">🔍</div>
-          <h3 className="text-2xl font-bold text-gray-800 mb-2">
-            No items found
-          </h3>
-          <p className="text-gray-600">
-            Try adjusting your search or category filter
-          </p>
-        </motion.div>
+          <h3 className="text-2xl font-bold text-gray-800">No dishes found matching your search.</h3>
+        </div>
       )}
     </section>
   );
 };
 
 export default Menu;
-

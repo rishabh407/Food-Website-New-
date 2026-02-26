@@ -34,37 +34,40 @@ const ProductDetails = () => {
   const [error, setError] = useState("");
 
   /* ================= FETCH PRODUCT ================= */
-  useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        setLoading(true);
-        const { data } = await api.get(`/api/products/${id}`);
-        setProduct(data);
-      } catch (err) {
-        setError("Failed to load product");
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProduct();
-  }, [id]);
+useEffect(() => {
+  const fetchProduct = async () => {
+    try {
+      setLoading(true);
+      const { data } = await api.get(`/api/products/${id}`);
+      setProduct(data);
+      console.log(data);
+    } catch (err) {
+      // Change this line to see the real error in the UI
+      setError(err.response?.data?.message || "Check console for details");
+      console.error("Full Error Object:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchProduct();
+}, [id]);
 
   /* ================= FETCH RELATED ================= */
   useEffect(() => {
     if (!product?.category) return;
 
     const fetchRelated = async () => {
-      const { data } = await api.get(
-        `/category/${product.category}`
-      );
-
-      setRelatedProducts(
-        data.filter((p) => p._id !== product._id)
-      );
+      try {
+        const { data } = await api.get(`/category/${product.category}`);
+        setRelatedProducts(data.filter((p) => p._id !== product._id));
+      } catch (err) {
+        console.error("Failed to fetch related products", err);
+      }
     };
 
     fetchRelated();
   }, [product]);
+  
 
   /* ================= WISHLIST CHECK ================= */
   const isInWishlist = () => {
@@ -78,9 +81,7 @@ const ProductDetails = () => {
   /* ================= ADD TO CART ================= */
   const handleCart = () => {
     if (!userdata) return toast.error("Please login first");
-
-    if (!product.isAvailable)
-      return toast.error("Currently unavailable");
+    if (!product.isAvailable) return toast.error("Currently unavailable");
 
     const pricing = product.pricing[selectedSize];
 
@@ -100,9 +101,9 @@ const ProductDetails = () => {
   /* ================= WISHLIST ================= */
   const handleWishlist = () => {
     if (!userdata) return toast.error("Please login first");
+    if (!product.isAvailable) return; // Prevent action if unavailable
 
     const pricing = product.pricing[selectedSize];
-
     const payload = {
       id: product._id,
       name: product.name,
@@ -120,40 +121,38 @@ const ProductDetails = () => {
     }
   };
 
-  /* ================= STATES ================= */
   if (loading)
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
+      <div className="min-h-screen flex items-center justify-center text-gray-500 font-medium">
         Loading product...
       </div>
     );
 
   if (error)
     return (
-      <div className="min-h-screen flex items-center justify-center text-red-600">
+      <div className="min-h-screen flex items-center justify-center text-red-600 font-medium">
         {error}
       </div>
     );
 
   if (!product) return null;
 
-  /* ================= UI ================= */
   return (
     <section className="min-h-screen bg-gradient-to-b from-white to-gray-50 py-16 px-4">
       <div className="max-w-6xl mx-auto">
-
+        
         {/* TOP ACTIONS */}
         <div className="flex justify-between items-center mb-8 mt-8">
           <button
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-gray-600 hover:text-red-600"
+            className="flex items-center gap-2 text-gray-600 hover:text-red-600 transition"
           >
             <FaArrowLeft /> Back
           </button>
 
           <button
             onClick={() => navigate("/menu")}
-            className="px-4 py-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-200"
+            className="px-4 py-2 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 transition"
           >
             Browse Menu
           </button>
@@ -161,7 +160,7 @@ const ProductDetails = () => {
 
         {/* PRODUCT CARD */}
         <div className="bg-white rounded-3xl shadow-xl p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
-
+          
           {/* IMAGE */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -183,18 +182,16 @@ const ProductDetails = () => {
           >
             {/* BADGES */}
             <div className="flex flex-wrap gap-2">
-              <span className="px-3 py-1 text-xs rounded-full bg-gray-100">
+              <span className="px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-600">
                 {product.category}
               </span>
-
               {product.isBestSeller && (
-                <span className="px-3 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700">
+                <span className="px-3 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700">
                   ⭐ Bestseller
                 </span>
               )}
-
               <span
-                className={`px-3 py-1 text-xs rounded-full ${
+                className={`px-3 py-1 text-xs font-medium rounded-full ${
                   product.isVegetarian
                     ? "bg-green-100 text-green-700"
                     : "bg-red-100 text-red-700"
@@ -204,48 +201,36 @@ const ProductDetails = () => {
               </span>
             </div>
 
-            <h1 className="text-3xl font-bold text-gray-800">
-              {product.name}
-            </h1>
-
-            <p className="text-gray-600">
-              {product.description}
-            </p>
+            <h1 className="text-3xl font-bold text-gray-800">{product.name}</h1>
+            <p className="text-gray-600 leading-relaxed">{product.description}</p>
 
             {/* EXTRA INFO */}
             <div className="flex gap-6 text-sm text-gray-600">
               <div className="flex items-center gap-2">
-                <FaClock />
+                <FaClock className="text-orange-500" />
                 {product.prepTime} mins
               </div>
-
               <div>
                 {product.isAvailable ? (
-                  <span className="text-green-600 font-medium">
-                    Available
-                  </span>
+                  <span className="text-green-600 font-semibold">In Stock</span>
                 ) : (
-                  <span className="text-red-600 font-medium">
-                    Out of stock
-                  </span>
+                  <span className="text-red-600 font-semibold">Currently Unavailable</span>
                 )}
               </div>
             </div>
 
-            {/* SIZE */}
+            {/* SIZE SELECTION */}
             <div>
-              <h3 className="font-semibold mb-2">
-                Select Size
-              </h3>
+              <h3 className="font-semibold mb-3">Select Size</h3>
               <div className="flex flex-wrap gap-3">
                 {product.pricing.map((p, i) => (
                   <button
                     key={i}
                     onClick={() => setSelectedSize(i)}
-                    className={`px-4 py-2 rounded-full border transition ${
+                    className={`px-4 py-2 rounded-full border transition-all ${
                       selectedSize === i
-                        ? "bg-gradient-to-r from-red-600 to-orange-500 text-white border-transparent"
-                        : "border-gray-300 hover:border-red-500"
+                        ? "bg-gradient-to-r from-red-600 to-orange-500 text-white border-transparent shadow-md"
+                        : "border-gray-300 hover:border-red-500 text-gray-700"
                     }`}
                   >
                     {p.size}
@@ -255,26 +240,39 @@ const ProductDetails = () => {
             </div>
 
             {/* PRICE */}
-            <p className="text-3xl font-bold text-red-600">
+            <p className="text-4xl font-bold text-red-600">
               ₹{product.pricing[selectedSize].price}
             </p>
 
-            {/* ACTIONS */}
+            {/* ACTION BUTTONS (MODIFIED SECTION) */}
             <div className="flex gap-4 flex-wrap">
               <button
                 onClick={handleCart}
                 disabled={!product.isAvailable}
-                className="flex-1 py-3 rounded-xl bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-semibold flex items-center justify-center gap-2"
+                className={`flex-1 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg ${
+                  product.isAvailable
+                    ? "bg-green-600 hover:bg-green-700 text-white transform active:scale-95"
+                    : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                }`}
               >
-                <FaShoppingCart /> Add to Cart
+                {product.isAvailable ? (
+                  <>
+                    <FaShoppingCart /> Add to Cart
+                  </>
+                ) : (
+                  "Item Not Available"
+                )}
               </button>
 
               <button
                 onClick={handleWishlist}
-                className={`px-6 py-3 rounded-xl ${
-                  isInWishlist()
-                    ? "bg-red-600 text-white"
-                    : "bg-red-100 text-red-600"
+                disabled={!product.isAvailable}
+                className={`px-6 py-4 rounded-xl transition-all shadow-md ${
+                  !product.isAvailable
+                    ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                    : isInWishlist()
+                    ? "bg-red-600 text-white hover:bg-red-700"
+                    : "bg-red-100 text-red-600 hover:bg-red-200"
                 }`}
               >
                 <FaHeart />
@@ -286,32 +284,25 @@ const ProductDetails = () => {
         {/* RELATED PRODUCTS */}
         {relatedProducts.length > 0 && (
           <div className="mt-20">
-            <h2 className="text-2xl font-bold mb-6">
-              Related Products
-            </h2>
-
+            <h2 className="text-2xl font-bold mb-8">Related Products</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {relatedProducts.map((item) => (
                 <div
                   key={item._id}
                   onClick={() => navigate(`/product/${item._id}`)}
-                  className="bg-white rounded-xl shadow hover:shadow-xl transition cursor-pointer"
+                  className="bg-white rounded-2xl p-4 shadow-sm hover:shadow-xl transition-all group cursor-pointer border border-transparent hover:border-gray-100"
                 >
-                  <div className="h-40 bg-gray-50 flex items-center justify-center">
+                  <div className="h-40 bg-gray-50 rounded-xl flex items-center justify-center overflow-hidden mb-4">
                     <img
                       src={`${API_BASE_URL}${item.image_url}`}
                       alt={item.name}
-                      className="h-full object-contain p-4"
+                      className="h-full object-contain p-2 group-hover:scale-110 transition-transform duration-300"
                     />
                   </div>
-
-                  <div className="p-4">
-                    <h3 className="font-semibold line-clamp-1">
-                      {item.name}
-                    </h3>
-                    <p className="text-red-600 font-bold mt-1">
-                      ₹{item.pricing[0].price}
-                    </p>
+                  <h3 className="font-semibold text-gray-800 line-clamp-1">{item.name}</h3>
+                  <div className="flex justify-between items-center mt-2">
+                    <p className="text-red-600 font-bold">₹{item.pricing[0].price}</p>
+                    <span className="text-xs text-gray-400">{item.category}</span>
                   </div>
                 </div>
               ))}

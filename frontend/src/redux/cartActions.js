@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
 import api from "../api/axiosInstance";
 import { addToCart, removeFromCart, clearCart, setCartFromBackend } from "./cartSlice";
+
 export const addToCartAsync = (item) => async (dispatch) => {
   try {
     await api.post(
@@ -10,12 +11,12 @@ export const addToCartAsync = (item) => async (dispatch) => {
         size: item.size,
       }
     );
-    dispatch(addToCart(item)); // optimistic UI update
+    // Ensure 'item' here contains isVegetarian/isBestSeller for the Optimistic Update
+    dispatch(addToCart(item)); 
   } catch (error) {
     console.error("Add to cart failed", error);
   }
 };
-
 
 export const fetchCartAsync = () => async (dispatch) => {
   try {
@@ -26,7 +27,6 @@ export const fetchCartAsync = () => async (dispatch) => {
   }
 };
 
-  // REMOVE FROM CART
 export const removeFromCartAsync = (item) => async (dispatch) => {
   try {
     await api.post("/cart/remove", {
@@ -48,6 +48,3 @@ export const clearCartAsync = () => async (dispatch) => {
     console.error("Clear cart failed", error);
   }
 };
-
-
-
