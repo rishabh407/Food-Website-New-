@@ -7,22 +7,28 @@ import {
   LogOut,
   Menu,
   X,
+  Users,
+  UtensilsCrossed,
 } from "lucide-react";
 import api from "../api/axiosInstance";
+import toast from "react-hot-toast";
 
 const AdminLayout = () => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  /* ================= LOGOUT ================= */
   const handleLogout = async () => {
     try {
       await api.post("/admin/logout", {}, { withCredentials: true });
+      toast.success("Admin Logged Out Successfully");
       navigate("/");
     } catch (error) {
       navigate("/admin/login");
     }
   };
 
+  /* ================= NAV STYLE ================= */
   const navItemStyle = ({ isActive }) =>
     `flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 font-medium
     ${
@@ -33,7 +39,6 @@ const AdminLayout = () => {
 
   return (
     <div className="min-h-screen bg-neutral-100">
-
       {/* ================= MOBILE OVERLAY ================= */}
       {sidebarOpen && (
         <div
@@ -50,18 +55,24 @@ const AdminLayout = () => {
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
         lg:translate-x-0`}
       >
-        {/* LOGO */}
+        {/* ================= LOGO ================= */}
         <div className="px-6 py-5 border-b border-white/10 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-orange-500">
-              Foodies
-            </h1>
-            <p className="text-xs text-gray-400 mt-1">
-              Admin Panel
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center shadow">
+              <UtensilsCrossed size={22} />
+            </div>
+
+            <div>
+              <h1 className="text-lg font-bold tracking-wide">
+                Foodies
+              </h1>
+              <p className="text-xs text-gray-400">
+                Admin Panel
+              </p>
+            </div>
           </div>
 
-          {/* Close Button (Mobile Only) */}
+          {/* Close (Mobile) */}
           <button
             className="lg:hidden text-gray-400"
             onClick={() => setSidebarOpen(false)}
@@ -70,7 +81,7 @@ const AdminLayout = () => {
           </button>
         </div>
 
-        {/* NAVIGATION */}
+        {/* ================= NAVIGATION ================= */}
         <nav className="flex-1 px-4 py-6 space-y-2">
           <NavLink
             to="/admin/dashboard"
@@ -98,13 +109,23 @@ const AdminLayout = () => {
             <ShoppingBag size={18} />
             Products
           </NavLink>
+
+          <NavLink
+            to="/admin/users"
+            className={navItemStyle}
+            onClick={() => setSidebarOpen(false)}
+          >
+            <Users size={18} />
+            Users
+          </NavLink>
         </nav>
 
-        {/* LOGOUT */}
+        {/* ================= LOGOUT ================= */}
         <div className="px-4 py-4 border-t border-white/10">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-red-400 hover:bg-red-500/10 hover:text-red-500 transition"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg
+            text-red-400 hover:bg-red-500/10 hover:text-red-500 transition"
           >
             <LogOut size={18} />
             Logout
@@ -114,11 +135,9 @@ const AdminLayout = () => {
 
       {/* ================= MAIN CONTENT ================= */}
       <div className="flex flex-col min-h-screen lg:ml-64">
-
-        {/* TOP BAR */}
+        {/* ================= TOP BAR ================= */}
         <header className="h-16 bg-white border-b flex items-center justify-between px-4 sm:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-3">
-            {/* Hamburger Button */}
             <button
               className="lg:hidden"
               onClick={() => setSidebarOpen(true)}
@@ -132,7 +151,7 @@ const AdminLayout = () => {
           </div>
         </header>
 
-        {/* PAGE CONTENT */}
+        {/* ================= PAGE CONTENT ================= */}
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
           <Outlet />
         </main>

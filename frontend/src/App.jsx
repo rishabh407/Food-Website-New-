@@ -50,6 +50,7 @@ import AdminProtectedRoute from "./admin/AdminProtectedRoute";
 import AdminLayout from "./admin/AdminLayout";
 import AdminOrders from "./admin/AdminOrders";
 import AdminProducts from "./admin/AdminProducts";
+import AdminUser from "./admin/AdminUser";
 
 /* =======================
    APP WRAPPER
@@ -151,6 +152,7 @@ const AppContent = () => {
           <Route path="dashboard" element={<AdminDashboard />} />
             <Route path="orders" element={<AdminOrders />} />
   <Route path="products" element={<AdminProducts />} />
+  <Route path="users" element={<AdminUser />} />
         </Route>
       </Routes>
 

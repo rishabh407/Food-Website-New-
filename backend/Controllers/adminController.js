@@ -164,55 +164,71 @@ export const getRevenueChart = async (req, res) => {
 ========================= */
 export const getAdminOrders = async (req, res) => {
   try {
-    const { month } = req.query;
-    const limit = Number(req.query.limit) || 5;
+    const { status } = req.query;
 
     let filter = {};
 
-    if (month) {
-      const start = new Date(`${month}-01`);
-      const end = new Date(start);
-      end.setMonth(end.getMonth() + 1);
-
-      filter.createdAt = {
-        $gte: start,
-        $lt: end,
-      };
+    if (status && status !== "ALL") {
+      filter.orderStatus = status;
     }
 
     const orders = await Orders.find(filter)
       .populate("user", "name email")
-      .sort({ createdAt: -1 })
-      .limit(limit);
+      .populate("items.product", "name") // 🔥 IMPORTANT
+      .sort({ createdAt: -1 });
 
     res.status(200).json({ orders });
   } catch (error) {
     console.error("Admin orders error:", error);
-    res.status(500).json({ message: "Failed to fetch admin orders" });
+    res.status(500).json({
+      message: "Failed to fetch admin orders",
+    });
   }
 };
-
 /* =========================
    MARK ORDER DELIVERED
 ========================= */
 export const markOrderDelivered = async (req, res) => {
   try {
-    const order = await Orders.findById(req.params.id);
+    const { id } = req.params;
+
+    const order = await Orders.findById(id);
 
     if (!order) {
-      return res.status(404).json({ message: "Order not found" });
+      return res.status(404).json({
+        message: "Order not found",
+      });
     }
 
+    // ❌ Prevent delivering cancelled order
+    if (order.orderStatus === "CANCELLED") {
+      return res.status(400).json({
+        message: "Cannot deliver a cancelled order",
+      });
+    }
+
+    // ❌ Prevent double delivery
+    if (order.orderStatus === "DELIVERED") {
+      return res.status(400).json({
+        message: "Order already delivered",
+      });
+    }
+
+    // ✅ Update safely
     order.orderStatus = "DELIVERED";
     order.paymentStatus = "PAID";
+    order.deliveredAt = new Date();
 
     await order.save();
 
     res.status(200).json({
-      message: "Order marked as delivered and payment completed",
+      message: "Order marked as delivered",
+      order,
     });
   } catch (error) {
     console.error("Deliver order error:", error);
-    res.status(500).json({ message: "Failed to update order" });
+    res.status(500).json({
+      message: "Failed to update order",
+    });
   }
 };

@@ -7,7 +7,7 @@ import { seedProducts } from "./seed/seedProducts.js";
 import cookieParser from "cookie-parser";
 import adminRoutes from "./Routes/adminRoutes.js";
 import adminProductRoutes from "./Routes/adminProductRoutes.js";
-
+import adminUserRoutes from "./Routes/adminUserRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -40,6 +40,7 @@ app.use("/uploads", express.static("uploads"));
 /* ================= ROUTES ================= */
 app.use("/admin", adminRoutes);
 app.use("/admin", adminProductRoutes);
+app.use("/admin", adminUserRoutes);
 app.use("/", UrlRoutes);
 
 /* ================= START SERVER ================= */
