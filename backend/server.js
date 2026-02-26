@@ -1,52 +1,62 @@
 import express from "express";
 import cors from "cors";
-import UrlRoutes from './Routes/UrlRoutes.js';
+import UrlRoutes from "./Routes/UrlRoutes.js";
 import ConnectDb from "./DatabaseConnectivity/Database.js";
 import dotenv from "dotenv";
 import { seedProducts } from "./seed/seedProducts.js";
 import cookieParser from "cookie-parser";
 import adminRoutes from "./Routes/adminRoutes.js";
 import adminProductRoutes from "./Routes/adminProductRoutes.js";
+
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors({
-  origin: [
-    "http://localhost:5173"
-    // ,
-    // "https://food-website-git-main-rishabh407s-projects.vercel.app",
-    // "https://food-website-dun-beta.vercel.app/"
-  ],
-  methods: ["GET", "POST", "PUT", "DELETE"],
-  credentials: true
-}));
+/* ================= CORS ================= */
+app.use(
+  cors({
+    origin: ["http://localhost:5173"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 
-
+/* ================= BODY PARSERS ================= */
 app.use(express.json());
-app.use(express.urlencoded({extended:true}));
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+/* ================= STATIC UPLOADS ================= */
+// ✅ FIX: Serve uploaded images correctly
+// app.use("/uploads", express.static("uploads"));
+
+// Serve seeded images
 app.use("/images", express.static("Images"));
 
+// Serve uploaded images
+app.use("/uploads", express.static("uploads"));
 
-app.use("/admin",adminRoutes);
-app.use("/admin",adminProductRoutes);
-app.use("/",UrlRoutes);
+/* ================= ROUTES ================= */
+app.use("/admin", adminRoutes);
+app.use("/admin", adminProductRoutes);
+app.use("/", UrlRoutes);
 
-const startServer=async()=>{
-  try{
-    // Connect Database
+/* ================= START SERVER ================= */
+const startServer = async () => {
+  try {
     await ConnectDb();
-    // Auto-seed products (Only If empty)
+
+    // Optional seed (safe)
     await seedProducts();
-    // Start listening 
+
     app.listen(PORT, () => {
-  console.log(`✅ Server running on http://localhost:${PORT}`);
-});
-  }catch(error){
-    console.error("❌Server failed to start",error.message);
+      console.log(`✅ Server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("❌ Server failed to start", error.message);
     process.exit(1);
   }
 };
+
 startServer();
