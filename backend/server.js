@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import { seedProducts } from "./seed/seedProducts.js";
 import cookieParser from "cookie-parser";
 import adminRoutes from "./Routes/adminRoutes.js";
+import adminProductRoutes from "./Routes/adminProductRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -29,8 +30,10 @@ app.use(cookieParser());
 app.use("/images", express.static("Images"));
 
 
-app.use("/",UrlRoutes)
-app.use("/admin",adminRoutes)
+app.use("/admin",adminRoutes);
+app.use("/admin",adminProductRoutes);
+app.use("/",UrlRoutes);
+
 const startServer=async()=>{
   try{
     // Connect Database
