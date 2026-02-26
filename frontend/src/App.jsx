@@ -1,18 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useDispatch } from "react-redux";
-
-/* =======================
-   GLOBAL UI
-======================= */
 import Navbar from "./Components/Navbar";
 import Footer from "./Components/Footer";
 import ScrollToTop from "./OtherUIEffectDesigns/ScrollToTop";
 import { Toaster } from "react-hot-toast";
-
-/* =======================
-   USER PAGES
-======================= */
 import Home from "./pages/Home";
 import Menu from "./pages/Menu";
 import About from "./pages/About";
@@ -23,27 +15,11 @@ import Wishlist from "./pages/Wishlist";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Account";
 import Orders from "./pages/Orders";
-
-/* =======================
-   USER AUTH
-======================= */
 import AuthModal from "./Components/AuthModal";
 import { useAuth } from "./Context/AuthContext";
-
-/* =======================
-   REDUX
-======================= */
 import { fetchCartAsync } from "./redux/cartActions";
 import { fetchWishlistAsync } from "./redux/wishlistactions";
-
-/* =======================
-   API
-======================= */
 import api from "./api/axiosInstance";
-
-/* =======================
-   ADMIN
-======================= */
 import AdminLogin from "./admin/AdminLogin";
 import AdminDashboard from "./admin/AdminDashboard";
 import AdminProtectedRoute from "./admin/AdminProtectedRoute";
@@ -51,10 +27,7 @@ import AdminLayout from "./admin/AdminLayout";
 import AdminOrders from "./admin/AdminOrders";
 import AdminProducts from "./admin/AdminProducts";
 import AdminUser from "./admin/AdminUser";
-
-/* =======================
-   APP WRAPPER
-======================= */
+import ParticularProduct from "./pages/ParticularProduct";
 const AppContent = () => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
@@ -64,10 +37,6 @@ const AppContent = () => {
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authType, setAuthType] = useState("login");
-
-  /* =======================
-     RESTORE USER SESSION
-  ======================= */
   useEffect(() => {
     const restoreAuth = async () => {
       try {
@@ -75,15 +44,10 @@ const AppContent = () => {
         setuserdata(res.data.user);
         setShowAuthModal(false);
       } catch {
-        // silent fail (not logged in)
       }
     };
     restoreAuth();
   }, [setuserdata]);
-
-  /* =======================
-     FETCH USER DATA
-  ======================= */
   useEffect(() => {
     if (userdata) {
       dispatch(fetchCartAsync());
@@ -96,7 +60,6 @@ const AppContent = () => {
       <ScrollToTop />
       <Toaster position="top-right" />
 
-      {/* ❌ NAVBAR ONLY FOR USERS */}
       {!isAdminRoute && (
         <Navbar
           onLoginClick={() => {
@@ -110,11 +73,7 @@ const AppContent = () => {
         />
       )}
 
-      {/* ROUTES */}
       <Routes>
-        {/* =======================
-           USER ROUTES
-        ======================= */}
         <Route path="/" element={<Home />} />
         <Route
           path="/menu"
@@ -135,9 +94,7 @@ const AppContent = () => {
         <Route path="/profile" element={<Profile />} />
         <Route path="/account" element={<Dashboard />} />
         <Route path="/orders" element={<Orders />} />
-        {/* =======================
-           ADMIN ROUTES (NO HEADER/FOOTER)
-        ======================= */}
+        <Route path="/product/:id" element={<ParticularProduct/>} />
         <Route path="/admin/login" element={<AdminLogin />} />
 
         <Route
@@ -152,10 +109,9 @@ const AppContent = () => {
             <Route path="orders" element={<AdminOrders />} />
   <Route path="products" element={<AdminProducts />} />
   <Route path="users" element={<AdminUser />} />
+  
         </Route>
       </Routes>
-
-      {/* ❌ AUTH MODAL ONLY FOR USERS */}
       {!isAdminRoute && (
         <AuthModal
           isOpen={showAuthModal}
@@ -164,16 +120,10 @@ const AppContent = () => {
           onClose={() => setShowAuthModal(false)}
         />
       )}
-
-      {/* ❌ FOOTER ONLY FOR USERS */}
       {!isAdminRoute && <Footer />}
     </>
   );
 };
-
-/* =======================
-   ROOT
-======================= */
 const App = () => {
   return (
     <BrowserRouter>

@@ -5,11 +5,12 @@ import { useCategoryItems } from "../hooks/useCategoryItems";
 import { useEffect, useRef, useState } from "react";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import { API_BASE_URL } from "../api/axiosInstance";
+import { useNavigate } from "react-router-dom";
 const Home = () => {
   /* ================= SLIDER CONTROLS ================= */
   const beveragesSliderRef = useRef(null);
   const tandooriSliderRef = useRef(null);
-
+ const navigate = useNavigate();
   const [beveragesLeftArrow, setBeveragesLeftArrow] = useState(false);
   const [beveragesRightArrow, setBeveragesRightArrow] = useState(true);
   const [tandooriLeftArrow, setTandooriLeftArrow] = useState(false);
@@ -269,7 +270,11 @@ console.log(categoryItems);
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="group bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-red-200"
               >
-                <div className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden">
+                {/* <div className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden" onClick={}> */}
+                <div
+  className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden cursor-pointer"
+  onClick={() => navigate(`/product/${item._id}`)}
+>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <img
                     src={`${API_BASE_URL}${item.image_url}`}
@@ -313,7 +318,7 @@ console.log(categoryItems);
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-8 sm:mb-10 md:mb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-8 sm:mb-10 md:mb-12" >
           <div className="flex items-center gap-2 sm:gap-3 mb-2 flex-wrap">
             <span className="text-3xl sm:text-4xl">🥤</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">
@@ -368,7 +373,7 @@ console.log(categoryItems);
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="min-w-[260px] sm:min-w-[280px] md:min-w-[300px] lg:min-w-[340px] bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl snap-start overflow-hidden border border-gray-100 hover:border-blue-200 transition-all duration-300 group"
               >
-                <div className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center overflow-hidden">
+                <div className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center overflow-hidden" onClick={() => navigate(`/product/${item._id}`)}>
                   <div className="absolute inset-0 bg-gradient-to-t from-blue-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <img
                     src={`${API_BASE_URL}${item.image_url}`}
@@ -459,7 +464,7 @@ console.log(categoryItems);
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 className="min-w-[260px] sm:min-w-[280px] md:min-w-[300px] lg:min-w-[340px] bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl snap-start overflow-hidden border border-gray-100 hover:border-orange-200 transition-all duration-300 group"
               >
-                <div className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center overflow-hidden">
+                <div className="relative h-48 sm:h-56 md:h-64 bg-gradient-to-br from-orange-50 to-amber-50 flex items-center justify-center overflow-hidden" onClick={() => navigate(`/product/${item._id}`)}>
                   <div className="absolute inset-0 bg-gradient-to-t from-orange-600/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <img
                     src={`${API_BASE_URL}${item.image_url}`}

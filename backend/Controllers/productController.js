@@ -15,3 +15,34 @@ export const getAllCategories = async (req, res) => {
     });
   }
 };
+
+
+/* ===============================
+   GET SINGLE PRODUCT
+   Route: GET /product/:id
+================================ */
+export const getSingleProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // validate MongoDB ObjectId
+    if (!id.match(/^[0-9a-fA-F]{24}$/)) {
+      return res.status(400).json({ message: "Invalid product id" });
+    }
+
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    if (!product.isAvailable) {
+      return res.status(403).json({ message: "Product not available" });
+    }
+
+    res.status(200).json(product);
+  } catch (error) {
+    console.error("Get single product error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+};

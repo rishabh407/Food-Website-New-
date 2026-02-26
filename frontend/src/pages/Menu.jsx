@@ -14,9 +14,10 @@ import {
 
 import { FaSearch, FaHeart, FaShoppingCart } from "react-icons/fa";
 import { API_BASE_URL } from "../api/axiosInstance";
+import { useNavigate } from "react-router-dom";
 const Menu = ({ onLoginClick }) => {
   const { userdata } = useAuth();
-
+ const navigate = useNavigate();
   const [category, setCategory] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedSize, setSelectedSize] = useState({});
@@ -225,7 +226,7 @@ return (
             className="group bg-white rounded-xl sm:rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 flex flex-col overflow-hidden border border-gray-100"
           >
             {/* बाकी code exactly same */}
-              <div className="relative h-48 sm:h-52 md:h-56 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden">
+              <div className="relative h-48 sm:h-52 md:h-56 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center overflow-hidden" onClick={() => navigate(`/product/${item._id}`)}>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <img
                   src={`${API_BASE_URL}${item.image_url}`}
