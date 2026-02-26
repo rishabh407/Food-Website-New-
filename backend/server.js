@@ -8,6 +8,7 @@ import cookieParser from "cookie-parser";
 import adminRoutes from "./Routes/adminRoutes.js";
 import adminProductRoutes from "./Routes/adminProductRoutes.js";
 import adminUserRoutes from "./Routes/adminUserRoutes.js";
+import productRoutes from "./Routes/productRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -28,9 +29,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 /* ================= STATIC UPLOADS ================= */
-// ✅ FIX: Serve uploaded images correctly
-// app.use("/uploads", express.static("uploads"));
-
 // Serve seeded images
 app.use("/images", express.static("Images"));
 
@@ -42,7 +40,7 @@ app.use("/admin", adminRoutes);
 app.use("/admin", adminProductRoutes);
 app.use("/admin", adminUserRoutes);
 app.use("/", UrlRoutes);
-
+app.use("/api/products", productRoutes);
 /* ================= START SERVER ================= */
 const startServer = async () => {
   try {
