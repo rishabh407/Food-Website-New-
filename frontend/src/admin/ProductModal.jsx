@@ -223,13 +223,18 @@ const ProductModal = ({
           </div>
 
           {/* IMAGE */}
+
           {imagePreview && (
-            <img
-              src={`${API_BASE_URL}${imagePreview}`}
-              alt="Preview"
-              className="w-24 h-24 object-cover rounded mb-2"
-            />
-          )}
+  <img
+    src={
+      imagePreview.startsWith("blob:")
+        ? imagePreview
+        : `${API_BASE_URL}${imagePreview}`
+    }
+    alt="Preview"
+    className="w-24 h-24 object-cover rounded mb-2"
+  />
+)}
           <input type="file" accept="image/*" onChange={handleImageChange} />
 
           {/* PRICING */}
