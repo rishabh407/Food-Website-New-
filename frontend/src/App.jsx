@@ -135,7 +135,6 @@ const AppContent = () => {
         <Route path="/profile" element={<Profile />} />
         <Route path="/account" element={<Dashboard />} />
         <Route path="/orders" element={<Orders />} />
-
         {/* =======================
            ADMIN ROUTES (NO HEADER/FOOTER)
         ======================= */}
