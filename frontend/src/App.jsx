@@ -28,6 +28,7 @@ import AdminOrders from "./admin/AdminOrders";
 import AdminProducts from "./admin/AdminProducts";
 import AdminUser from "./admin/AdminUser";
 import ParticularProduct from "./pages/ParticularProduct";
+import Payment from "./pages/Payment";
 const AppContent = () => {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
@@ -94,6 +95,7 @@ const AppContent = () => {
         <Route path="/profile" element={<Profile />} />
         <Route path="/account" element={<Dashboard />} />
         <Route path="/orders" element={<Orders />} />
+        <Route path="/payment" element={<Payment />} />
         <Route path="/product/:id" element={<ParticularProduct/>} />
         <Route path="/admin/login" element={<AdminLogin />} />
 
