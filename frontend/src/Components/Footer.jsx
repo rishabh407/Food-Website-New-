@@ -66,6 +66,7 @@ const Footer = () => {
                 { name: "About", path: "/about" },
                 { name: "Gallery", path: "/gallery" },
                 { name: "Cart", path: "/cart" },
+                { name: "Admin Panel", path: "/admin/login" },
               ].map((link) => (
                 <li key={link.name}>
                   <Link
